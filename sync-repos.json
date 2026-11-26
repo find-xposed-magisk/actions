@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Eynnzerr-TelemetryCleaner",
+    "enabled": true,
+    "original_owner": "Eynnzerr",
+    "original_repository": "TelemetryCleaner",
+    "myoriginal_repository": "TelemetryCleaner",
+    "upstream_branch": "main",
+    "my_branch": "dev",
+    "docker_build": "NO",
+    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+  }
+]
