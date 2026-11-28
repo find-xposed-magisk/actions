@@ -9,5 +9,16 @@
     "my_branch": "dev",
     "docker_build": "NO",
     "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+  },
+  {
+    "name": "WhiteBr1ck-agy-powertools",
+    "enabled": true,
+    "original_owner": "WhiteBr1ck",
+    "original_repository": "agy-powertools",
+    "myoriginal_repository": "AI-TOOLS",
+    "upstream_branch": "main",
+    "my_branch": "WhiteBr1ck/agy-powertools",
+    "docker_build": "NO",
+    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
   }
 ]
