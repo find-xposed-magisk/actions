@@ -20,5 +20,16 @@
     "my_branch": "WhiteBr1ck/agy-powertools",
     "docker_build": "NO",
     "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+  },
+  {
+    "name": "chrome-vvmgev-Inssman",
+    "enabled": true,
+    "original_owner": "vvmgev",
+    "original_repository": "Inssman",
+    "myoriginal_repository": "chrome-edge-plugin",
+    "upstream_branch": "master",
+    "my_branch": "vvmgev/Inssman",
+    "docker_build": "NO",
+    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
   }
 ]
