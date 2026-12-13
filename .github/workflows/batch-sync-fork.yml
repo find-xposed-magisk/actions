@@ -1,13 +1,14 @@
-# 批量同步上游仓库与 Release（基于最新 _Sync Fork 模板的动态矩阵版）
-# 新增仓库只需在根目录 sync-repos.json 追加一条配置，无需再新建独立 yaml 文件
-# 停用仓库只需将对应项的 "enabled" 改为 false
+# 批量同步上游仓库与 Release（配置清单驱动，动态矩阵）
+# 新增一条只需在根目录 sync-repos.json 里写两个地址：
+#   {"source": "Devolutions/pwsh-distro", "target": "windows_system_soft/tree/Devolutions/pwsh-distro"}
+# 手工触发时可以只跑一条：填上游 name（如 Devolutions/pwsh-distro），同名配置会一起触发
 name: Batch Sync Fork (Config Matrix)
 
 on:
   workflow_dispatch:
     inputs:
-      target_repo:
-        description: '留空跑全部启用仓库；填 owner/repo 或 name 仅跑单个'
+      name:
+        description: '留空跑全部；填上游 name，如 Devolutions/pwsh-distro，可逗号分隔多个'
         required: false
         default: ''
   repository_dispatch:
@@ -25,46 +26,113 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Load sync-repos.json
+      - name: 校验配置格式 (Lint config)
+        env:
+          MY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          jq -c --arg owner "$MY_OWNER" --argjson defs '{}' --arg tr '' \
+            -f sync-repos.jq sync-repos.json > /tmp/lint.json
+          if [ "$(jq -r '.ok' /tmp/lint.json)" != "true" ]; then
+            echo "sync-repos.json 有格式问题，逐条修好再跑："
+            jq -r '.errors[] | "  \(.source) -> \(.target) : \(.error)"' /tmp/lint.json
+            exit 1
+          fi
+          echo "配置格式正常，共 $(jq -r '.count' /tmp/lint.json) 条可跑"
+
+      - name: 解析配置并生成矩阵 (Build matrix)
         id: load
         env:
-          TARGET_REPO: ${{ inputs.target_repo || github.event.client_payload.target_repo }}
+          # 优先用自建 PAT（额度 5000/小时）；没配置就退回 Actions 自带 token，别再打匿名请求（只有 60/小时）
+          GH_TOKEN: ${{ secrets.MYGITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          TARGET_NAME: ${{ inputs.name || github.event.client_payload.name || github.event.client_payload.target_repo }}
+          MY_OWNER: ${{ github.repository_owner }}
         run: |
-          FORK_MATRIX=$(jq -c --arg t "$TARGET_REPO" '
-            map(select((.enabled // true) == true and (.sync_fork // true) == true))
-            | map({
-                name: (.name // (.original_owner + "-" + .original_repository)),
-                original_owner: .original_owner,
-                original_repository: .original_repository,
-                myoriginal_repository: .myoriginal_repository,
-                upstream_branch: .upstream_branch,
-                my_branch: .my_branch,
-                docker_build: (.docker_build // "NO")
-              })
-            | if $t != "" then map(select((.original_owner + "/" + .original_repository) == $t or .name == $t)) else . end
-          ' sync-repos.json)
+          set -euo pipefail
 
-          RELEASE_MATRIX=$(jq -c --arg t "$TARGET_REPO" '
-            map(select((.enabled // true) == true and (.sync_release // true) == true))
-            | map({
-                name: (.name // (.original_owner + "-" + .original_repository)),
-                original_owner: .original_owner,
-                original_repository: .original_repository,
-                myoriginal_repository: .myoriginal_repository,
-                upstream_branch: .upstream_branch,
-                my_branch: .my_branch,
-                docker_build: (.docker_build // "NO")
-              })
-            | if $t != "" then map(select((.original_owner + "/" + .original_repository) == $t or .name == $t)) else . end
-          ' sync-repos.json)
+          # 只有 source 没写分支的条目才需要查上游默认分支
+          NEED_BRANCH=$(jq -r '
+            [ .[]
+              | (.source // .upstream // "")
+              | gsub("^\\s+|\\s+$"; "")
+              | sub("^git@github\\.com:"; "")
+              | sub("^ssh://git@github\\.com/"; "")
+              | sub("^(https?://)?(www\\.)?github\\.com/"; "")
+              | sub("/+$"; "")
+              | sub("\\.git$"; "")
+              | sub("/+$"; "")
+              | gsub("/{2,}"; "/")
+              | select(contains("/tree/") | not)
+            ] | unique | .[]
+          ' sync-repos.json | tr -d '\r')
 
-          echo "fork_matrix=$FORK_MATRIX" >> "$GITHUB_OUTPUT"
-          echo "release_matrix=$RELEASE_MATRIX" >> "$GITHUB_OUTPUT"
-          echo "Loaded fork_matrix: $FORK_MATRIX"
-          echo "Loaded release_matrix: $RELEASE_MATRIX"
+          echo "---- 解析上游默认分支 (resolve default branch) ----"
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "警告: 没有可用 token，将退化为匿名请求（60 次/小时）"
+          fi
+          DEFS='{}'
+          MISSING=''
+          for repo in $NEED_BRANCH; do
+            branch=''
+
+            # 1. 一律先问 API（带 token），拿到的是仓库自己声明的默认分支，main/master/testing 都对
+            if [ -n "${GH_TOKEN}" ]; then
+              branch=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H 'Accept: application/vnd.github+json' \
+                "https://api.github.com/repos/${repo}" 2>/dev/null | jq -r '.default_branch // empty' 2>/dev/null) || branch=''
+            fi
+
+            # 2. API 取不到（限额、私有）就问远端符号引用，同样只认仓库自己声明的默认分支
+            if [ -z "$branch" ]; then
+              branch=$(git ls-remote --symref "https://github.com/${repo}" HEAD 2>/dev/null \
+                | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2; exit}') || branch=''
+            fi
+
+            # 3. 两条路都断了，才按 master / main 逐个探测真实存在的分支，不靠猜
+            if [ -z "$branch" ]; then
+              for guess in master main; do
+                if git ls-remote --exit-code --heads "https://github.com/${repo}" "$guess" >/dev/null 2>&1; then
+                  branch="$guess"
+                  echo "$repo 默认分支未声明，按存在的分支回退到 $guess"
+                  break
+                fi
+              done
+            fi
+
+            if [ -z "$branch" ]; then
+              MISSING="$MISSING $repo"
+              continue
+            fi
+            DEFS=$(printf '%s' "$DEFS" | jq -c --arg k "$repo" --arg v "$branch" '. + {($k): $v}')
+            echo "$repo -> $branch"
+          done
+          if [ -n "$MISSING" ]; then
+            echo "以下上游既没有声明默认分支，也不存在 master/main，请在 source 里直接写上 /tree/<分支>:$MISSING"
+            exit 1
+          fi
+
+          jq -c --arg owner "$MY_OWNER" --argjson defs "$DEFS" --arg tr "$TARGET_NAME" \
+            -f sync-repos.jq sync-repos.json > /tmp/sync-result.json
+
+          echo "---- 本次要跑 (selected) ----"
+          jq -r '.labels[]? | "  \(.)"' /tmp/sync-result.json
+          jq . /tmp/sync-result.json
+
+          COUNT=$(jq -r '.count' /tmp/sync-result.json)
+          if [ "$COUNT" = "0" ] && [ -n "$TARGET_NAME" ]; then
+            echo "填写的 name 一条都没匹配上: $TARGET_NAME"; exit 1
+          fi
+          if [ "$COUNT" = "0" ]; then
+            echo "清单里所有条目都被停用（enabled=false），本次不跑任何同步"
+          fi
+
+          {
+            printf 'fork_matrix=%s\n' "$(jq -c '.fork' /tmp/sync-result.json)"
+            printf 'release_matrix=%s\n' "$(jq -c '.release' /tmp/sync-result.json)"
+          } >> "$GITHUB_OUTPUT"
 
   sync-fork:
-    name: sync-fork (${{ matrix.item.name }})
+    name: sync-fork (${{ matrix.item.label }})
     needs: prepare
     if: needs.prepare.outputs.fork_matrix != '[]'
     runs-on: ubuntu-latest
@@ -93,8 +161,8 @@ jobs:
           echo "UPSTREAM_BRANCH=${{ env.UPSTREAM_BRANCH }}" >> $GITHUB_ENV
           echo "MY_BRANCH=${{ env.MY_BRANCH }}" >> $GITHUB_ENV
           echo "DOCKER_BUILD=${{ env.DOCKER_BUILD }}" >> $GITHUB_ENV
-          echo "repository_owner=${{ github.repository_owner }}" >> $GITHUB_ENV
-          echo "repository=${{ github.repository }}" >> $GITHUB_ENV
+          echo "repository_owner=${{ matrix.item.my_owner }}" >> $GITHUB_ENV
+          echo "repository=${{ matrix.item.my_owner }}/${{ matrix.item.myoriginal_repository }}" >> $GITHUB_ENV
           echo "PUSH_TOKEN=${{ secrets.PUSH_TOKEN }}" >> $GITHUB_ENV
           echo "GH_TOKEN=${{ secrets.MYGITHUB_TOKEN }}" >> $GITHUB_ENV
           echo "MYPASSWD=${{ secrets.MYPASSWD }}" >> $GITHUB_ENV
@@ -140,7 +208,7 @@ jobs:
           fi
 
   sync-release:
-    name: sync-release (${{ matrix.item.name }})
+    name: sync-release (${{ matrix.item.label }})
     needs: prepare
     if: needs.prepare.outputs.release_matrix != '[]'
     runs-on: ubuntu-latest
@@ -169,8 +237,8 @@ jobs:
           echo "UPSTREAM_BRANCH=${{ env.UPSTREAM_BRANCH }}" >> $GITHUB_ENV
           echo "MY_BRANCH=${{ env.MY_BRANCH }}" >> $GITHUB_ENV
           echo "DOCKER_BUILD=${{ env.DOCKER_BUILD }}" >> $GITHUB_ENV
-          echo "repository_owner=${{ github.repository_owner }}" >> $GITHUB_ENV
-          echo "repository=${{ github.repository }}" >> $GITHUB_ENV
+          echo "repository_owner=${{ matrix.item.my_owner }}" >> $GITHUB_ENV
+          echo "repository=${{ matrix.item.my_owner }}/${{ matrix.item.myoriginal_repository }}" >> $GITHUB_ENV
           echo "PUSH_TOKEN=${{ secrets.PUSH_TOKEN }}" >> $GITHUB_ENV
           echo "GH_TOKEN=${{ secrets.MYGITHUB_TOKEN }}" >> $GITHUB_ENV
           echo "MYPASSWD=${{ secrets.MYPASSWD }}" >> $GITHUB_ENV

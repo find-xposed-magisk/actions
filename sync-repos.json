@@ -1,46 +1,22 @@
 [
   {
-    "name": "Eynnzerr-TelemetryCleaner",
-    "enabled": true,
-    "original_owner": "Eynnzerr",
-    "original_repository": "TelemetryCleaner",
-    "myoriginal_repository": "TelemetryCleaner",
-    "upstream_branch": "main",
-    "my_branch": "dev",
-    "docker_build": "NO",
-    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+    "source": "Eynnzerr/TelemetryCleaner/tree/main",
+    "target": "TelemetryCleaner/tree/dev"
   },
   {
-    "name": "WhiteBr1ck-agy-powertools",
-    "enabled": true,
-    "original_owner": "WhiteBr1ck",
-    "original_repository": "agy-powertools",
-    "myoriginal_repository": "AI-TOOLS",
-    "upstream_branch": "main",
-    "my_branch": "WhiteBr1ck/agy-powertools",
-    "docker_build": "NO",
-    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+    "source": "WhiteBr1ck/agy-powertools",
+    "target": "AI-TOOLS/tree/WhiteBr1ck/agy-powertools"
   },
   {
-    "name": "chrome-vvmgev-Inssman",
-    "enabled": true,
-    "original_owner": "vvmgev",
-    "original_repository": "Inssman",
-    "myoriginal_repository": "chrome-edge-plugin",
-    "upstream_branch": "master",
-    "my_branch": "vvmgev/Inssman",
-    "docker_build": "NO",
-    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+    "source": "vvmgev/Inssman/tree/master",
+    "target": "chrome-edge-plugin/tree/vvmgev/Inssman"
   },
   {
-    "name": "ARTEX-Pro",
-    "enabled": true,
-    "original_owner": "wpsec",
-    "original_repository": "ARTEX-Pro",
-    "myoriginal_repository": "AI_red_agent",
-    "upstream_branch": "main",
-    "my_branch": "wpsec/ARTEX-Pro",
-    "docker_build": "NO",
-    "note": "https://github.com/Eynnzerr/TelemetryCleaner (main) -> https://github.com/find-xposed-magisk/TelemetryCleaner (dev)"
+    "source": "wpsec/ARTEX-Pro",
+    "target": "AI_red_agent/tree/wpsec/ARTEX-Pro"
+  },
+  {
+    "source": "https://github.com/Devolutions/pwsh-distro",
+    "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Devolutions/pwsh-distro"
   }
 ]
