@@ -18,5 +18,9 @@
   {
     "source": "https://github.com/Devolutions/pwsh-distro",
     "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Devolutions/pwsh-distro"
+  },
+  {
+    "source": "https://github.com/ivanpotatoes/KozCRC",
+    "target": "https://github.com/find-xposed-magisk/VMP-plugin/tree/ivanpotatoes/KozCRC"
   }
 ]
