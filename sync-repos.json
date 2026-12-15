@@ -22,5 +22,9 @@
   {
     "source": "https://github.com/ivanpotatoes/KozCRC",
     "target": "https://github.com/find-xposed-magisk/VMP-plugin/tree/ivanpotatoes/KozCRC"
+  },
+  {
+    "source": "https://github.com/fzxx/XiangYue",
+    "target": "https://github.com/find-xposed-magisk/password-encryption/tree/fzxx/XiangYue"
   }
 ]
