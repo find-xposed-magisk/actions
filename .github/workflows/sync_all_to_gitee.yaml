@@ -6,7 +6,7 @@ name: Sync All Repos to Gitee
 # sync_releases(): 同步发布版本和附件
 # 触发方式和同步模式：
 # 自动触发（schedule）：
-# 每3天自动执行一次
+# 每7天自动执行一次
 # 默认只同步代码（SYNC_MODE=code_only）
 # 手动触发（workflow_dispatch）：
 # 提供三种同步模式选项：
@@ -26,7 +26,7 @@ on:
         - code_and_tags
         - code_tags_and_assets
   schedule:
-    - cron: '0 0 */3 * *'  # 每3天执行一次
+    - cron: '0 0 */7 * *'  # 每7天执行一次
 
 # MYGITEE_TOKEN 是 gitee 的 token
 # MYGITEE_USERNAME 是 gitee 的 用户名

@@ -26,5 +26,13 @@
   {
     "source": "https://github.com/fzxx/XiangYue",
     "target": "https://github.com/find-xposed-magisk/password-encryption/tree/fzxx/XiangYue"
+  },
+  {
+    "source": "https://github.com/yuan278501381/Tools3000",
+    "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/yuan278501381/Tools3000"
+  },
+  {
+    "source": "https://github.com/Henglie/AkashaVeil",
+    "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Henglie/AkashaVeil"
   }
 ]
