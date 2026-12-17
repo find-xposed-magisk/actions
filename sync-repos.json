@@ -34,5 +34,9 @@
   {
     "source": "https://github.com/Henglie/AkashaVeil",
     "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Henglie/AkashaVeil"
+  },
+  {
+    "source": "https://github.com/Wangnov/codex-app-mirror",
+    "target": "https://github.com/find-xposed-magisk/AI-TOOLS/tree/Wangnov/codex-app-mirror"
   }
 ]
