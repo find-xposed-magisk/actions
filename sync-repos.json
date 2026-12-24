@@ -39,4 +39,9 @@
     "source": "https://github.com/Wangnov/codex-app-mirror",
     "target": "https://github.com/find-xposed-magisk/AI-TOOLS/tree/Wangnov/codex-app-mirror"
   }
+  ,
+  {
+    "source": "https://github.com/Koimsurai/Arke",
+    "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Koimsurai/Arke"
+  }
 ]
