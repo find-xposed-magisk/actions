@@ -53,7 +53,7 @@
     "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode-chromium"
   },
   {
-    "source": "https://github.com/aliasmode/aliasmode/aliasmode-firefox",
+    "source": "https://github.com/aliasmode/aliasmode-firefox",
     "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode-firefox"
   }
 ]
