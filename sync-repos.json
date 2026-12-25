@@ -43,5 +43,17 @@
   {
     "source": "https://github.com/Koimsurai/Arke",
     "target": "https://github.com/find-xposed-magisk/windows_system_soft/tree/Koimsurai/Arke"
+  },
+  {
+    "source": "https://github.com/aliasmode/aliasmode",
+    "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode"
+  },
+  {
+    "source": "https://github.com/aliasmode/aliasmode-chromium",
+    "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode-chromium"
+  },
+  {
+    "source": "https://github.com/aliasmode/aliasmode/aliasmode-firefox",
+    "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode-firefox"
   }
 ]
