@@ -55,5 +55,9 @@
   {
     "source": "https://github.com/aliasmode/aliasmode-firefox",
     "target": "https://github.com/find-xposed-magisk/fingerprint-browser/tree/aliasmode/aliasmode-firefox"
+  },
+  {
+    "source": "https://github.com/Minglink/Antigravity-jailbreak",
+    "target": "https://github.com/find-xposed-magisk/ai-patch/tree/Minglink/Antigravity-jailbreak"
   }
 ]
